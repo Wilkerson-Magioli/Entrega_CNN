@@ -1,0 +1,194 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Classificador de Guitarras</title>
+
+  <style>
+    body {
+      margin: 0;
+      font-family: Arial, sans-serif;
+      background: #0f172a;
+      color: white;
+      min-height: 100vh;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+    }
+
+    .container {
+      width: 440px;
+      background: white;
+      color: #111827;
+      border-radius: 24px;
+      padding: 32px;
+      box-shadow: 0 25px 60px rgba(0, 0, 0, 0.35);
+      text-align: center;
+    }
+
+    h1 {
+      margin: 0;
+      color: #1e3a8a;
+      font-size: 28px;
+    }
+
+    p {
+      color: #6b7280;
+      margin-bottom: 24px;
+    }
+
+    input {
+      width: 100%;
+      margin-bottom: 18px;
+    }
+
+    button {
+      width: 100%;
+      padding: 14px;
+      background: #1e3a8a;
+      color: white;
+      border: none;
+      border-radius: 12px;
+      font-size: 16px;
+      cursor: pointer;
+    }
+
+    button:hover {
+      background: #172554;
+    }
+
+    img {
+      max-width: 100%;
+      margin-top: 20px;
+      border-radius: 16px;
+      display: none;
+    }
+
+    .resultado {
+      display: none;
+      margin-top: 24px;
+      padding: 20px;
+      background: #f1f5f9;
+      border-radius: 16px;
+      text-align: left;
+    }
+
+    .classe {
+      text-align: center;
+      font-size: 30px;
+      font-weight: bold;
+      color: #1e3a8a;
+    }
+
+    .confianca {
+      text-align: center;
+      margin-top: 8px;
+      color: #374151;
+    }
+
+    .item {
+      margin-top: 14px;
+    }
+
+    .barra {
+      width: 100%;
+      height: 12px;
+      background: #d1d5db;
+      border-radius: 999px;
+      overflow: hidden;
+      margin-top: 6px;
+    }
+
+    .preenchimento {
+      height: 100%;
+      background: #1e3a8a;
+      width: 0%;
+    }
+  </style>
+</head>
+
+<body>
+  <main class="container">
+    <h1>Classificador CNN</h1>
+    <p>Envie uma imagem de guitarra para o modelo classificar.</p>
+
+    <label for="imagem">Selecione uma imagem de guitarra:</label>
+    <input type="file" id="imagem" name="imagem" accept="image/*" title="Selecione uma imagem de guitarra">
+
+    <button type="button" onclick="classificarImagem()">
+      Classificar imagem
+    </button>
+
+    <img id="preview" alt="Pré-visualização da imagem selecionada">
+
+    <section class="resultado" id="resultado">
+      <div class="classe" id="classe"></div>
+      <div class="confianca" id="confianca"></div>
+
+      <h2>Top previsões</h2>
+      <div id="top"></div>
+    </section>
+  </main>
+
+  <script>
+    const inputImagem = document.getElementById("imagem");
+    const preview = document.getElementById("preview");
+
+    inputImagem.addEventListener("change", function () {
+      const arquivo = inputImagem.files[0];
+
+      if (arquivo) {
+        preview.src = URL.createObjectURL(arquivo);
+        preview.style.display = "block";
+      }
+    });
+
+    async function classificarImagem() {
+      const arquivo = inputImagem.files[0];
+
+      if (!arquivo) {
+        alert("Selecione uma imagem primeiro.");
+        return;
+      }
+
+      const formData = new FormData();
+      formData.append("image", arquivo);
+
+      const resposta = await fetch("/infer", {
+        method: "POST",
+        body: formData
+      });
+
+      const dados = await resposta.json();
+
+      if (!dados.ok) {
+        alert("Erro: " + dados.error);
+        return;
+      }
+
+      document.getElementById("resultado").style.display = "block";
+      document.getElementById("classe").innerText = dados.predictedClass;
+
+      document.getElementById("confianca").innerText =
+        "Confiança: " + (dados.confidence * 100).toFixed(2) + "%";
+
+      const top = document.getElementById("top");
+      top.innerHTML = "";
+
+      for (let i = 0; i < dados.topPredictions.length; i++) {
+        const item = dados.topPredictions[i];
+        const porcentagem = (item.confidence * 100).toFixed(2);
+
+        top.innerHTML +=
+          "<div class='item'>" +
+          "<strong>" + item.class + "</strong> - " + porcentagem + "%" +
+          "<div class='barra'>" +
+          "<div class='preenchimento' style='width:" + porcentagem + "%'></div>" +
+          "</div>" +
+          "</div>";
+      }
+    }
+  </script>
+</body>
+</html>
