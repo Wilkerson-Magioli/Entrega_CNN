@@ -1,3 +1,16 @@
+# Entrega da atividade de CNN com a API + diretório do frontend (com instruções do seu uso) + pasta models_saved/ o seu modelo treinado. O diretório frontend está na pasta "public" arquivo "index.html".
+
+# INSTRUÇÕES DO USO DO FRONTEND
+
+Classificador CNN
+
+1. O usuário deve enviar uma imagem de guitarra para o modelo classificar.
+
+2. O usuário deve selecionar uma imagem de guitarra em "Escolher Arquivo"
+
+3. O usuário, depois que escolher uma imagem de guitarra, deve clicar em "Classificar imagem".
+
+
 # API de Inferência CNN com Node.js + PyTorch
 
 Esta API recebe uma imagem, executa a inferência em um modelo CNN treinado no PyTorch e retorna a classe prevista pelo modelo.
